@@ -1,4 +1,4 @@
-# Plan: a Ruhi section in Bahá’í Reader, and an app-wide sync-ready user-data layer
+# Plan: a Study section (Ruhi books) in Bahá’í Reader, and an app-wide sync-ready user-data layer
 
 Date: 2026-11-20 · Branch `plan/ruhi-section` (from `origin/main` at `07de00f`) · Plan only: no app code was written.
 
@@ -10,8 +10,8 @@ unmerged `store/play-and-microsoft-builds` branch (`store/*.md`, MSIX config); `
 
 ## In plain language
 
-- **A new "Ruhi" section** sits beside Prayers, Writings and Saved. You import your own PDF (later EPUB) copies of
-  Ruhi books. The app ships no Ruhi content, imported files stay on the device, and nothing is uploaded.
+- **A new "Study" section** sits beside Prayers, Writings and Saved. You import your own PDF copies of Ruhi
+  books. The app ships no Ruhi content, imported files stay on the device, and nothing is uploaded.
 - **Inside it you get what Dogear does**: highlights in five colours, notes on highlights, bookmarks, typing answers
   on the workbook's blank lines (or in a box anywhere on the page), general notes per book, it remembers where you
   stopped, a library with categories and search across everything you wrote, Markdown export for Obsidian, and it
@@ -27,8 +27,18 @@ unmerged `store/play-and-microsoft-builds` branch (`store/*.md`, MSIX config); `
   (Syncthing, Dropbox, OneDrive…), which needs no server and keeps the Android app without internet permission.
 - **First useful version (Phase 1)**: import a PDF, read it, highlight, note, bookmark, answer, book notes, resume,
   export, on Linux, Windows and Android. Roughly 3 weeks of focused work after the 1-week data-layer phase.
-- **Decisions only you can make** are listed in [Open questions](#14-open-questions-for-tim). The biggest: whether
-  to ask the Ruhi Institute before shipping, the section's name, and whether bookmarks/book notes carry into a new run.
+- **Decided by Tim (2026-11-20)**: ship with a "not affiliated" notice (permission was asked and is pending); the
+  section is called **Study**; phone tabs move to a bottom bar; **PDF only** (no EPUB). Remaining questions are in
+  [Open questions](#14-open-questions-for-tim); the biggest left is whether bookmarks/book notes carry into a new run.
+
+## Decisions (Tim, 2026-11-20)
+
+| Question | Decision | Effect on this plan |
+| --- | --- | --- |
+| Ruhi Institute permission | Asked; answer pending. Ship with the "not affiliated with or endorsed by" notice, don't wait. | §10 wording. If the Institute later sets conditions, adjust wording/listing then. |
+| Section name | **Study** | Sidebar, phone bar, shortcuts group, DATA-NOTICE and listings say "Study"; "Ruhi" appears only in descriptions. Leaves room for other study material later. |
+| Phone navigation | Move Today · Writings · Prayers to a **bottom bar** with Study as the fourth | §2, Phase 1. |
+| Formats | **PDF only** | EPUB dropped from the plan (was Phase 5); no EPUB packages. The `format` column stays so a format could be added later without a migration. Note: this overrides the brief's "PDF and EPUB at least". |
 
 ---
 
@@ -60,35 +70,35 @@ unmerged `store/play-and-microsoft-builds` branch (`store/*.md`, MSIX config); `
 
 ---
 
-## 2. Where Ruhi lives (UX)
+## 2. Where Study lives (UX)
 
-Tim dislikes squeezed-in features, so Ruhi gets a full top-level place, and two existing parts are reworked so it
+Tim dislikes squeezed-in features, so Study gets a full top-level place, and two existing parts are reworked so it
 reads as one app.
 
 ### Desktop (Linux, Windows, later macOS)
 
-Sidebar becomes: **Home · Prayers · Writings · Ruhi · Saved**.
+Sidebar becomes: **Home · Prayers · Writings · Study · Saved**.
 
-- **Ruhi (no book open)** = the Ruhi library in the main pane: a row per book (your name for it, e.g. "Book 1:
+- **Study (no book open)** = the Study library in the main pane: a row per book (your name for it, e.g. "Book 1:
   Reflections on the Life of the Spirit", the file's title underneath, current run, counts of highlights/notes/
   answers, last opened), category filter on the left of the pane, search, sort, **Import…** button. Empty state
   explains import-only and "stays on this device" in one sentence each, with an Import button and drop target.
-- **Ruhi (book open)**: the sidebar's lower half shows that book's panels, the same way Writings shows a book's
+- **Study (book open)**: the sidebar's lower half shows that book's panels, the same way Writings shows a book's
   contents today: **Contents · Highlights · Bookmarks · Answers · Notes** (Dogear's four plus Answers, which Dogear
   lacks). The main pane is the page view. The header bar keeps Search / ⋮ and adds a **run switcher**
   ("2nd time · Nov 2026 ▾") and **Export**.
-- **Home** gains a "Continue in Ruhi" card when a run is in progress (same place "Continue reading" already uses).
+- **Home** gains a "Continue in Study" card when a run is in progress (same place "Continue reading" already uses).
 - **Saved → "Highlights & notes"** is reworked into an app-wide **My notes** view with a scope filter:
-  *Writings & prayers · Ruhi · Everything*. Search there covers highlights, notes and (Ruhi) answers app-wide. This is
-  where the shared data layer becomes visible, instead of Ruhi having a separate silo.
+  *Writings & prayers · Study · Everything*. Search there covers highlights, notes and (Study) answers app-wide. This is
+  where the shared data layer becomes visible, instead of Study having a separate silo.
 
 ### Phones and tablets (Android, later iOS)
 
 The top tab bar (Today · Writings · Prayers) becomes a **bottom navigation bar with Today · Writings · Prayers ·
-Ruhi**, with Saved & highlights staying in the app bar. Four destinations is within Material's 3–5 guidance; a
-fourth top tab would get cramped on narrow phones. (Reworking an existing part; worth a screenshot check with Tim.)
+Study**, with Saved & highlights staying in the app bar. Four destinations is within Material's 3–5 guidance; a
+fourth top tab would get cramped on narrow phones. (Approved by Tim, 2026-11-20.)
 
-- Ruhi tab: library list → book opens full screen. Bottom toolbar: panels sheet (Contents/Highlights/Bookmarks/
+- Study tab: library list → book opens full screen. Bottom toolbar: panels sheet (Contents/Highlights/Bookmarks/
   Answers/Notes), run switcher, more (export, book notes, start new run).
 - Selecting text shows the colour bar (as the existing reader's highlight sheet does). Tapping a blank opens the
   answer editor with the keyboard; the page scrolls so the line stays above it.
@@ -103,9 +113,9 @@ Omarchy's screenshot-selection layer, but avoid them anyway. Existing app shortc
 
 Plain single keys work only when the page view has focus (never while typing an answer or note):
 
-| Keys | Action (Ruhi page view) | Notes |
+| Keys | Action (Study page view) | Notes |
 | --- | --- | --- |
-| Ctrl+O | Import a book (Ruhi section only) | new |
+| Ctrl+O | Import a PDF (Study section only) | new |
 | Ctrl+E | Export this run to Markdown; Ctrl+Shift+E all runs | new |
 | Ctrl+G | Go to page (printed page label first, as Dogear) | new |
 | Ctrl+N | New book note | new |
@@ -124,7 +134,7 @@ Plain single keys work only when the page view has focus (never while typing an 
 | i | Answer the first blank in view; Tab/Shift+Tab/Enter move between blanks; Esc done | Dogear |
 | Backspace | Back to before the last jump | Dogear (Alt+← already means previous page here) |
 
-The shortcuts dialog (Ctrl+Shift+/) gains a "Ruhi" group. A test asserts no activator is bound twice (Dogear found
+The shortcuts dialog (Ctrl+Shift+/) gains a "Study" group. A test asserts no activator is bound twice (Dogear found
 that a duplicate silently disables both) and that none matches the Omarchy list above.
 
 ---
@@ -135,7 +145,7 @@ L = Linux, W = Windows, A = Android, M/i = macOS/iOS later. "Same" means one Dar
 
 | Dogear feature | Flutter approach | L | W | A | M/i later |
 | --- | --- | --- | --- | --- | --- |
-| Open/import PDF | `file_selector` dialog; desktop drag & drop (`desktop_drop`); Android "Open with"/Share intent filter for `application/pdf` and `application/epub+zip` handled in a small Kotlin channel (like `Reminders.kt`). Bytes are **copied into app storage** keyed by SHA-256; the original is never written. | portal file chooser | native dialog | SAF picker, content URI read once | file_selector + sandbox entitlement |
+| Open/import PDF | `file_selector` dialog; desktop drag & drop (`desktop_drop`); Android "Open with"/Share intent filter for `application/pdf` handled in a small Kotlin channel (like `Reminders.kt`). Bytes are **copied into app storage** keyed by SHA-256; the original is never written. | portal file chooser | native dialog | SAF picker, content URI read once | file_selector + sandbox entitlement |
 | Render pages | `pdfrx` `PdfViewer` (PDFium) with page overlays for marks | same | same | same | same |
 | Text selection | pdfrx text layer (`PdfPageText` char rects); double-click word | same | same | long-press + handles | same |
 | Highlights, 5 colours | Overlay rects in PDF points per page; colours from the app's palettes (Light/Dark/Sepia/Omarchy) like the existing highlight colours, extended from 4 to 5 for Ruhi only | same | same | same | same |
@@ -144,7 +154,7 @@ L = Linux, W = Windows, A = Android, M/i = macOS/iOS later. "Same" means one Dar
 | Answer blanks | Line detector ported from Dogear `rules.py` + free text boxes (§6) | same | same | same | same |
 | General notes per book | Notes panel; per run, optionally pinned to the book (open question) | same | same | same | same |
 | Resume position | Per run: page, offset, zoom; saved on scroll-idle | same | same | same | same |
-| Library, sort, rename, remove | Ruhi library pane; remove moves to a "Removed" bin (restorable), as Dogear | same | same | same | same |
+| Library, sort, rename, remove | Study library pane; remove moves to a "Removed" bin (restorable), as Dogear | same | same | same | same |
 | Categories | Many-to-many; Obsidian tags on export | same | same | same | same |
 | Search across marks | SQLite FTS5 over highlight quotes, notes, answers, bookmark names, book labels | same | same | same | same |
 | Search inside the book | pdfrx text search with match rects | same | same | same | same |
@@ -153,7 +163,7 @@ L = Linux, W = Windows, A = Android, M/i = macOS/iOS later. "Same" means one Dar
 | Recognize new edition / re-import | Same-book rules from Dogear (PDF ID, title/file-name minus versions/dates, page count ±5%) plus **text re-anchoring** (§6.3) | same | same | same | same |
 | Hash cache | path+size+mtime → SHA-256, device-local table (desktop only; Android re-reads content URIs, so hash on import) | yes | yes | n/a | yes |
 | Copies of files | Always: imported books live in app storage (unlike Dogear's optional copy), because Android/Store sandboxes can't rely on original paths | yes | yes | yes | yes |
-| EPUB | Phase 5, see §4.2 | | | | |
+| EPUB | Not planned (PDF only, Tim 2026-11-20) | | | | |
 | Live Omarchy theme | Already in the app (`theme.dart`); page stays white, overlays follow theme | yes | n/a | n/a | n/a |
 | Sync conflicts (Dogear folder merge) | Replaced by the app-wide journal design (§8), not built now | | | | |
 
@@ -168,12 +178,10 @@ L = Linux, W = Windows, A = Android, M/i = macOS/iOS later. "Same" means one Dar
 | `desktop_drop` | Drag & drop on Linux/Windows | verify (believed MIT/BSD) | Optional; drop if its Linux GTK integration is flaky in our window. |
 | `crypto` | SHA-256 | BSD-3 (dart.dev) | Hash in an isolate for large files. |
 | `sqlite3` (+ bundled SQLite via its build hooks or `sqlite3_flutter_libs`) | User-data store, FTS5 | MIT; SQLite public domain | Native library in every package (deb/rpm/pacman/AppImage/Flatpak/MSIX/APK): bundle a pinned SQLite with FTS5 rather than rely on the distro's. Without `drift` (no code generation; matches the lean codebase). |
-| `archive`, `xml` (Phase 5) | EPUB zip and OPF/NCX | MIT | DRM'd EPUBs refused with a clear message. |
-| `html` (Phase 5) | EPUB XHTML to paragraphs | verify (dart-lang, BSD-style) | |
 | `share_plus` (optional) | Android/iOS share of exports | BSD-3 | Could be done in Kotlin instead to avoid the dependency. |
 
 Rejected: `syncfusion_flutter_pdfviewer` (commercial licence terms, not MIT-compatible distribution), `pdfx` (no Linux
-text selection), `flutter_pdfview` (mobile only), webview/epub.js EPUB readers (no solid Linux webview).
+text selection), `flutter_pdfview` (mobile only).
 
 ### 4.1 PDF
 
@@ -181,18 +189,6 @@ pdfrx is the only maintained option that covers Linux + Windows + Android with a
 the code depends on a small interface (render page, text with char boxes, search, outline, page labels, document ID).
 A spike (Phase 1, day 1–2) confirms on all three platforms: real Ruhi PDFs render, selection boxes are tight, page
 labels and the PDF document ID are readable, and render-to-pixels for the line detector works off the UI thread.
-
-### 4.2 EPUB (Phase 5) — recommendation differs from Dogear
-
-Dogear lays an EPUB out once as a PDF and marks the PDF. In Flutter that would need our own HTML→PDF typesetter and
-breaks when fonts differ between devices (Dogear's own STATUS notes this sync problem).
-
-**Recommended instead:** read the EPUB as flowing text in the app's existing reader. Each spine item's paragraphs
-become passages with ids `epub:<sha256>:<spine>:<n>`, and highlights use the existing anchoring (passage id +
-character offsets + quoted words) that the app already does well, with the app's fonts, sizes, Sepia/Dark and the
-phone layout for free. Blanks in EPUB text (runs of `_`, empty `<input>`/table cells, lines styled as rules) become
-inline answer fields. Page numbers come from the EPUB page-list when present, else "§ chapter.paragraph" in exports.
-Tradeoff: no printed-page look; marks are robust across fonts/devices and sync cleanly. Ask Tim (open question 6).
 
 ---
 
@@ -222,7 +218,7 @@ Tradeoff: no printed-page look; marks are robust across fonts/devices and sync c
 - One SQLite file, `userdata.sqlite`, next to `settings.json` (Linux: `$XDG_DATA_HOME/bahai-reader-flutter/`,
   beside the downloaded libraries; elsewhere the application support directory). WAL mode; one writer (the app is
   already single-instance on Linux).
-- Imported books: `<data dir>/books/<sha256>.pdf|.epub`, never renamed or modified; deleted only after "Remove" is
+- Imported books: `<data dir>/books/<sha256>.pdf`, never renamed or modified; deleted only after "Remove" is
   confirmed **and** emptied from the Removed bin.
 - `settings.json` keeps **settings only** (theme, fonts, location, reminders, window…), plus
   `"userdata_version": 1` after migration. Which settings should later sync is an open question (§14, q8).
@@ -249,9 +245,9 @@ CREATE TABLE reading_position (SYNC, work_key TEXT NOT NULL, passage_id TEXT NOT
 CREATE TABLE history_event (SYNC, work_key TEXT NOT NULL, opened_at INTEGER);  -- "recent" = derived, trimmed
 CREATE TABLE day_record (SYNC, kind TEXT NOT NULL, key TEXT NOT NULL);        -- said / fasted, as today's strings
 
--- ---------- Ruhi ----------
+-- ---------- Study (Ruhi books) ----------
 CREATE TABLE doc_file (SYNC,           -- one imported file = one edition (id = 'sha256:<hex>')
-  sha256 TEXT UNIQUE NOT NULL, format TEXT NOT NULL,  -- pdf|epub
+  sha256 TEXT UNIQUE NOT NULL, format TEXT NOT NULL,  -- 'pdf' (kept for a later format)
   file_name TEXT, title TEXT, pdf_doc_id TEXT, page_count INTEGER, byte_size INTEGER,
   edition_label TEXT NULL);           -- e.g. "2.2.1" parsed from file name
 CREATE TABLE work (SYNC,               -- "Ruhi Book 1", independent of edition and of runs
@@ -267,14 +263,14 @@ CREATE TABLE run (SYNC,
   locked INTEGER NOT NULL DEFAULT 0);                  -- past runs locked by default
 CREATE TABLE doc_highlight (SYNC, run_id TEXT NOT NULL, doc_id TEXT NOT NULL,
   page INTEGER, rects TEXT,                            -- JSON [[x,y,w,h],…] in PDF points
-  char_start INTEGER, char_end INTEGER,                -- in pdfrx page text (or EPUB passage offsets)
+  char_start INTEGER, char_end INTEGER,                -- in pdfrx page text
   quote TEXT, prefix TEXT, suffix TEXT,                -- ~32 chars each side, for re-anchoring
   color TEXT, note TEXT NULL);
 CREATE TABLE doc_bookmark (SYNC, run_id TEXT NULL, doc_id TEXT, page INTEGER, y REAL, name TEXT);
 CREATE TABLE doc_note (SYNC, work_id TEXT NOT NULL, run_id TEXT NULL, text TEXT);  -- run_id NULL = whole book
 CREATE TABLE answer_slot (SYNC,        -- a blank, independent of what was written in it
   doc_id TEXT NOT NULL, page INTEGER, x REAL, y REAL, w REAL, pitch REAL, lines INTEGER,
-  kind TEXT,                           -- line|box|epub
+  kind TEXT,                           -- line|box
   context TEXT,                        -- printed question text around it, blanks as ___
   slot_key TEXT NOT NULL);             -- edition-independent: hash(norm(context)) + '#' + ordinal in that question
 CREATE TABLE answer (SYNC, run_id TEXT NOT NULL, slot_id TEXT NOT NULL, slot_key TEXT NOT NULL,
@@ -318,11 +314,7 @@ Slots are created lazily: a detected line becomes a stored slot only once someth
 The **context** (question text) is read from the pdfrx text layer: the text lines above and on the slot's line up to
 the previous question number or paragraph gap, with blanks as `___`, exactly as Dogear's export shows `**Q:**`.
 
-### 6.2 EPUB (Phase 5)
-
-Blanks found in the text become inline fields; `context` is the paragraph text; slot geometry is passage id + offset.
-
-### 6.3 Mapping across editions (and highlights too)
+### 6.2 Mapping across editions (and highlights too)
 
 When marks are carried to a new edition (or a run continues on one):
 
@@ -361,7 +353,7 @@ When marks are carried to a new edition (or a run continues on one):
 ## 7.1 Markdown export (Obsidian-friendly)
 
 Ported from Dogear's `export.py` format: YAML front matter (`title`, `work`, `run`, `edition`, `sha256`, `exported`,
-counts, `tags: [ruhi, book-1, <categories>]`), book notes first, then `## Page N (label)` sections with bookmarks,
+counts, `tags: [study, ruhi, book-1, <categories>]`), book notes first, then `## Page N (label)` sections with bookmarks,
 quoted highlights + notes, and `**Q:** / **A:**` answers in reading order. A file is overwritten only if its front
 matter says this app wrote it (`generator: bahai-reader`); same-named books get a hash suffix. Export folder is a
 setting (desktop default `~/Documents/Bahá’í Reader/Notes`, chosen once; Android uses Save to… each time or a
@@ -424,9 +416,10 @@ Crash during migration = transaction not committed = next start retries from the
 - **Ship no Ruhi content**: no PDFs, covers, sample pages, excerpts, or book titles list in the app. Tests use
   generated workbook-like PDFs (Dogear already makes demo handouts with headless Chromium). Website and store
   screenshots use those demo pages, never real Ruhi pages or covers.
-- **Naming**: "Ruhi" is used descriptively ("for your own copies of Ruhi Institute books"). Add: "Not affiliated with
-  or endorsed by the Ruhi Institute." No Ruhi logo or cover-like artwork. Consider asking the Ruhi Institute first
-  (open question 1); their materials are copyrighted and some editions carry use terms.
+- **Naming**: the section is "Study"; "Ruhi" is used only descriptively ("for your own copies of Ruhi Institute
+  books"). Add: "Not affiliated with or endorsed by the Ruhi Institute." No Ruhi logo or cover-like artwork. Tim has
+  asked the Ruhi Institute for permission (pending); the app ships with the disclaimer meanwhile, and wording or
+  listings are adjusted if the Institute's answer sets conditions.
 - **Nothing uploaded**: imported files are copied into the app's private storage and read only on the device.
   - Android: add `android:dataExtractionRules` / `fullBackupContent` excluding `books/` from Auto Backup and
     device-to-device transfer (keeps copyrighted files out of Google backups and keeps the "never uploaded" sentence
@@ -434,10 +427,10 @@ Crash during migration = transaction not committed = next start retries from the
     included by default, which is arguably a feature).
   - No INTERNET permission is added for Ruhi.
 - **DATA-NOTICE.md** gains a section:
-  > # Ruhi books
-  > The app includes no Ruhi Institute material. The Ruhi section opens copies you import yourself. An imported
+  > # Study section and Ruhi books
+  > The app includes no Ruhi Institute material. The Study section opens PDF copies you import yourself. An imported
   > file is copied into the app's private storage on this device so your marks always have their book; it is never
-  > changed, uploaded or shared, and the app has no way to send it anywhere. Removing a book from the Ruhi library
+  > changed, uploaded or shared, and the app has no way to send it anywhere. Removing a book from the Study library
   > (and emptying Removed) deletes the app's copy. Ruhi Institute books are copyrighted by the Ruhi Institute; use
   > your copies according to the terms you obtained them under. This app is not affiliated with or endorsed by the
   > Ruhi Institute.
@@ -462,13 +455,12 @@ Effort is focused agent-days including tests, review fixes and on-device checks;
 | Phase | Scope | Effort |
 | --- | --- | --- |
 | **0. User-data layer** (app-wide) | `userdata.sqlite` repository, sync envelope, UUIDv7/HLC, migration §9, `AppState` on top, GTK import rewired, SQLite bundled in all packages (deb/rpm/pacman/AppImage/Flatpak/APK/zip/MSIX) and checked by CI start tests. No visible change. Ships alone as 1.1 so migration gets real-world use before Ruhi. | 5–7 |
-| **1. Ruhi v1 (smallest useful)** | pdfrx spike; Ruhi section on desktop + phone nav rework; import PDF (dialog, drop, Android open-with); library list (rename, remove/restore); reader with resume; highlights 5 colours + notes; bookmarks; answers on detected lines + free boxes; book notes; Markdown export (current run); one run created implicitly ("1st time"); DATA-NOTICE / store wording / Auto Backup exclusion; shortcuts. Linux, Windows, Android. | 14–20 |
+| **1. Study v1 (smallest useful)** | pdfrx spike; Study section on desktop + phone bottom bar; import PDF (dialog, drop, Android open-with); library list (rename, remove/restore); reader with resume; highlights 5 colours + notes; bookmarks; answers on detected lines + free boxes; book notes; Markdown export (current run); one run created implicitly ("1st time"); DATA-NOTICE / store wording / Auto Backup exclusion; shortcuts. Linux, Windows, Android. | 14–20 |
 | **2. Runs** | Start new run, names/dates, lock/unlock, run switcher, per-answer history chip, Answers-panel question history, compare mode, per-run and all-runs export. | 6–8 |
-| **3. Library & search** | Categories (Obsidian tags), sort, FTS5 search across highlights/notes/answers/bookmarks in Ruhi library and in the app-wide **My notes** view (Writings & prayers + Ruhi); app-wide Markdown export of Writings highlights. | 4–6 |
+| **3. Library & search** | Categories (Obsidian tags), sort, FTS5 search across highlights/notes/answers/bookmarks in the Study library and in the app-wide **My notes** view (Writings & prayers + Ruhi); app-wide Markdown export of Writings highlights. | 4–6 |
 | **4. Editions** | Same-book recognition, offer to carry marks, text re-anchoring of slots and highlights, Unplaced list, "Not this one"; test on real Book 3 2.1.1 → 2.2.1 locally (never committed). | 5–8 |
-| **5. EPUB** | Flowing-text EPUB in the existing reader, blanks as inline fields, page-list numbers, DRM refusal. | 6–10 |
-| **6. Sync step A** (separate go-ahead) | Change journal + backup bundle export/import-merge. | 3–5 |
-| **7. Sync step B** (separate go-ahead) | Folder sync incl. Android SAF folder. | 6–10 |
+| **5. Sync step A** (separate go-ahead) | Change journal + backup bundle export/import-merge. | 3–5 |
+| **6. Sync step B** (separate go-ahead) | Folder sync incl. Android SAF folder. | 6–10 |
 | macOS/iOS (when a Mac exists) | Build, entitlements, file provider, test. | 4–6 |
 
 v1 to users = Phases 0 + 1 (~4 weeks). Phases 2–3 next (~2 weeks). Each phase = one PR with tests; releases follow
@@ -486,7 +478,7 @@ the existing tag/CI process and release notes keep the autonomix-cli install lin
   Unplaced); Markdown export golden files (per run, all runs, never overwrite foreign files, hash suffix); same-book
   matcher (Dogear's cases: versions/dates stripped, "Lecture 1" ≠ "Lecture 2", page count ±5%); shortcut table has no
   duplicates and none in Omarchy's reserved list.
-- **Widget**: Ruhi library empty state, import flow with a fake picker, highlight/answer/bookmark flows on a generated
+- **Widget**: Study library empty state, import flow with a fake picker, highlight/answer/bookmark flows on a generated
   PDF, run switcher banner and read-only behaviour, compare mode, phone bottom navigation, My notes scope filter.
 - **Integration / device**: real Linux window on Hyprland (theme follow, shortcuts, drag & drop), Windows build (CI +
   one manual run), Android phone (import from Files and from Share, long-press selection, answering with the soft
@@ -508,27 +500,24 @@ the existing tag/CI process and release notes keep the autonomix-cli install lin
   and fuzzy match; Unplaced list as the safety net.
 - Migration is the riskiest part for existing users → own release (Phase 0), backup file, legacy keys kept, verify step.
 - Store reviewers may question "Ruhi" in the listing → neutral wording, disclaimer, no Ruhi imagery.
-- Scope: Dogear's full feature set is large; v1 is deliberately cut (no EPUB, no categories/search, no editions).
+- Scope: Dogear's full feature set is large; v1 is deliberately cut (no categories/search, no editions); EPUB is out of scope.
 
 ---
 
 ## 14. Open questions for Tim
 
-1. **Ruhi Institute**: ask them for a blessing/permission before shipping a section named "Ruhi", or ship with the
-   disclaimer only?
-2. **Name**: "Ruhi" in the sidebar, or "Study" (with Ruhi books inside, leaving room for other courses/compilations)?
+Answered 2026-11-20 (see [Decisions](#decisions-tim-2026-11-20)): permission (disclaimer, ask pending), name (Study),
+phone bottom bar (yes), formats (PDF only). Former questions 1, 2, 5 and 6.
+
 3. **New run**: should bookmarks and whole-book notes start empty too, or carry over (planned: empty, with opt-in
    checkboxes)?
 4. **Past runs**: locked by default with Unlock, as planned, or strictly read-only?
-5. **Phone navigation**: OK to move Today · Writings · Prayers from top tabs to a bottom bar with Ruhi as the fourth?
-6. **EPUB**: flowing text in the app's reader (recommended) or Dogear-style fixed pages? And are your Ruhi copies
-   PDF, EPUB or both (decides whether EPUB can wait for Phase 5)?
 7. **Android Auto Backup**: books are excluded either way; should notes/highlights/answers stay in Google's device
    backup (today they are), or be excluded so "nothing leaves the device" is literal?
 8. **Which settings sync later**: theme, fonts, text size, location, highlight colour, collections order? (Plan:
    marks and positions sync; appearance and location stay per device unless you say otherwise.)
 9. **Sync direction**: folder sync (Syncthing) acceptable as the first real sync, keeping Android offline?
-10. **Highlight colours**: Ruhi gets Dogear's five (yellow, green, blue, pink, purple); should Writings move from four
+10. **Highlight colours**: Study gets Dogear's five (yellow, green, blue, pink, purple); should Writings move from four
     to the same five for consistency?
 11. **Dogear import**: should Bahá’í Reader offer to bring in existing Dogear marks for Ruhi books (its
     `.dogear/annotations/<sha256>.json` maps cleanly onto this schema as run 1)? Small, Linux-only, ~1–2 days.
@@ -543,6 +532,8 @@ the existing tag/CI process and release notes keep the autonomix-cli install lin
 - STATUS: copy at `~/Projects/briefs/2026-11-20-bahai-reader-ruhi/PLAN.md`.
 - STATUS: Tim's addendum (app-wide sync-ready data layer, lossless migration of existing notes/highlights/bookmarks/
   positions) is covered in §5, §8, §9 and Phase 0.
-- STATUS: not verified: package licences marked "verify" (`desktop_drop`, `html`); pdfrx behaviour on real Ruhi PDFs
+- STATUS: not verified: package licences marked "verify" (`desktop_drop`); pdfrx behaviour on real Ruhi PDFs
   and Android is an assumption until the Phase 1 spike; effort figures are estimates.
-- STATUS: needs Tim: open questions 1–11, especially 1, 2, 5 and 6.
+- STATUS: updated 2026-11-20 with Tim's answers: disclaimer now (permission pending), section named Study, phone
+  bottom bar, PDF only (EPUB removed; overrides the brief's "PDF and EPUB at least").
+- STATUS: needs Tim: open questions 3, 4, 7–11 (none blocks Phase 0).
