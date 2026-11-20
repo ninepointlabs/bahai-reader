@@ -28,8 +28,10 @@ unmerged `store/play-and-microsoft-builds` branch (`store/*.md`, MSIX config); `
 - **First useful version (Phase 1)**: import a PDF, read it, highlight, note, bookmark, answer, book notes, resume,
   export, on Linux, Windows and Android. Roughly 3 weeks of focused work after the 1-week data-layer phase.
 - **Decided by Tim (2026-11-20)**: ship with a "not affiliated" notice (permission was asked and is pending); the
-  section is called **Study**; phone tabs move to a bottom bar; **PDF only** (no EPUB). Remaining questions are in
-  [Open questions](#14-open-questions-for-tim); the biggest left is whether bookmarks/book notes carry into a new run.
+  section is called **Study**; phone tabs move to a bottom bar; **PDF only** (no EPUB); a new time through starts
+  completely empty; past runs are locked with an Unlock option; a Settings switch for Android backup of notes; folder
+  sync first; five highlight colours app-wide; bring in Dogear marks after importing the book. All questions are
+  answered; see [Decisions](#decisions-tim-2026-11-20).
 
 ## Decisions (Tim, 2026-11-20)
 
@@ -39,6 +41,13 @@ unmerged `store/play-and-microsoft-builds` branch (`store/*.md`, MSIX config); `
 | Section name | **Study** | Sidebar, phone bar, shortcuts group, DATA-NOTICE and listings say "Study"; "Ruhi" appears only in descriptions. Leaves room for other study material later. |
 | Phone navigation | Move Today · Writings · Prayers to a **bottom bar** with Study as the fourth | §2, Phase 1. |
 | Formats | **PDF only** | EPUB dropped from the plan (was Phase 5); no EPUB packages. The `format` column stays so a format could be added later without a migration. Note: this overrides the brief's "PDF and EPUB at least". |
+| New run: carry bookmarks / book notes? | **No.** A new time through starts completely empty. | §5.3: every Study mark, bookmark and book note belongs to a run (`run_id NOT NULL`); §7 start dialog has no carry-over options. Earlier runs' notes stay viewable from the run switcher. |
+| Past runs | **Locked, with an Unlock option** | §7 as planned; enforced in the store layer. |
+| Android backup of notes | **A Settings option** | §10: imported books never backed up; marks in Android Auto Backup controlled by a switch (default on, the current behaviour). |
+| Which settings sync later | Tim: "use best judgement" | §5.4: personal content and a few personal choices sync; appearance, location, reminders and window state stay per device. |
+| First sync | **Folder sync** (Syncthing etc.) | §8: A (backup bundle) then B (folder sync); no own server planned. |
+| Highlight colours | **Five, app-wide** (yellow, green, blue, pink, purple) | Writings & prayers go from four to five in Phase 1; existing `magenta` highlights become `pink` (§9). |
+| Dogear marks | **Yes**, after the book is imported | §7.2: on import, if Dogear has marks for the same file, offer to bring them in; Phase 1b. |
 
 ---
 
@@ -152,7 +161,7 @@ L = Linux, W = Windows, A = Android, M/i = macOS/iOS later. "Same" means one Dar
 | Notes on highlights | Same sheet as existing `highlight_sheet.dart`; margin markers; hover tooltip on desktop | hover | hover | tap marker | same |
 | Bookmarks | Named (default: contents entry), folded-corner marker | same | same | same | same |
 | Answer blanks | Line detector ported from Dogear `rules.py` + free text boxes (§6) | same | same | same | same |
-| General notes per book | Notes panel; per run, optionally pinned to the book (open question) | same | same | same | same |
+| General notes per book | Notes panel; belong to the current run (a new run starts with none) | same | same | same | same |
 | Resume position | Per run: page, offset, zoom; saved on scroll-idle | same | same | same | same |
 | Library, sort, rename, remove | Study library pane; remove moves to a "Removed" bin (restorable), as Dogear | same | same | same | same |
 | Categories | Many-to-many; Obsidian tags on export | same | same | same | same |
@@ -221,7 +230,8 @@ labels and the PDF document ID are readable, and render-to-pixels for the line d
 - Imported books: `<data dir>/books/<sha256>.pdf`, never renamed or modified; deleted only after "Remove" is
   confirmed **and** emptied from the Removed bin.
 - `settings.json` keeps **settings only** (theme, fonts, location, reminders, window…), plus
-  `"userdata_version": 1` after migration. Which settings should later sync is an open question (§14, q8).
+  `"userdata_version": 1` after migration. The few personal choices that should follow the person between devices
+  move into the store as `user_pref` rows (§5.4).
 - Why SQLite over Dogear-style JSON files: hundreds of records per run × several runs × several books, app-wide
   search (FTS5), and atomic multi-record changes (starting a run, carrying marks to an edition). The DB is never
   itself synced as a file (a binary file in Syncthing would conflict); sync exchanges journal records (§8).
@@ -266,8 +276,9 @@ CREATE TABLE doc_highlight (SYNC, run_id TEXT NOT NULL, doc_id TEXT NOT NULL,
   char_start INTEGER, char_end INTEGER,                -- in pdfrx page text
   quote TEXT, prefix TEXT, suffix TEXT,                -- ~32 chars each side, for re-anchoring
   color TEXT, note TEXT NULL);
-CREATE TABLE doc_bookmark (SYNC, run_id TEXT NULL, doc_id TEXT, page INTEGER, y REAL, name TEXT);
-CREATE TABLE doc_note (SYNC, work_id TEXT NOT NULL, run_id TEXT NULL, text TEXT);  -- run_id NULL = whole book
+CREATE TABLE doc_bookmark (SYNC, run_id TEXT NOT NULL, doc_id TEXT, page INTEGER, y REAL, name TEXT);
+CREATE TABLE doc_note (SYNC, work_id TEXT NOT NULL, run_id TEXT NOT NULL, text TEXT);  -- book notes are per run
+CREATE TABLE user_pref (SYNC, key TEXT NOT NULL, value TEXT);  -- id = uuidv5('pref:'+key); allowlist in §5.4
 CREATE TABLE answer_slot (SYNC,        -- a blank, independent of what was written in it
   doc_id TEXT NOT NULL, page INTEGER, x REAL, y REAL, w REAL, pitch REAL, lines INTEGER,
   kind TEXT,                           -- line|box
@@ -286,11 +297,28 @@ CREATE VIRTUAL TABLE mark_fts USING fts5(kind, owner_id UNINDEXED, text);  -- re
 
 Notes:
 
-- **Runs own the marks.** Highlights, answers, run-scoped notes, bookmarks (if per run) and positions belong to a run,
-  not to a file. A run can continue on a newer edition: its marks point at `doc_id` per mark.
+- **Runs own all Study marks.** Highlights, answers, book notes, bookmarks and positions belong to a run, not to a
+  file, so a new run starts completely empty (Tim, 2026-11-20). A run can continue on a newer edition: its marks
+  point at `doc_id` per mark.
 - **`slot_key` is what makes "how my answer changed across runs" work**, even when run 1 was on edition 2.1.1 and
   run 3 on 2.2.1: the same question gets the same key from its printed text.
 - Locked runs are enforced in the store layer (a write to a row whose run is locked fails), not only in the UI.
+- **Highlight colours** are five app-wide: `yellow, green, blue, pink, purple` (Dogear's set). Today's Writings set is
+  `yellow, green, blue, magenta`; `magenta` is stored as `pink` from migration on (§9).
+
+### 5.4 What syncs and what stays on each device (Tim: "use best judgement")
+
+Rule: what *you made* or *you chose about yourself* follows you; what depends on *this device or where it is* stays.
+
+| Syncs (when sync exists) | Stays on this device |
+| --- | --- |
+| All marks: highlights, notes, saved passages, collections and their order, Study books' records (works, categories, runs, answers, bookmarks, book notes), reading positions and history, Said/Fasted records | Theme, text size, fonts, spacing, margins, Side by side (screens differ) |
+| `user_pref`: chosen obligatory prayer, Long prayer period, keep records on/off, counter target, last-used highlight colour, Study export tag prefix | Location and clock hours (phone travels, desktop doesn't; phone can use GPS) |
+| | Reminder switches, lead hours, sent-reminder ids, keep running, exact-alarm prompt (otherwise two devices would both nag) |
+| | Window/sidebar state, opened groups, last section, hash cache, file paths, Android backup switch, export folder, sync folder |
+
+Positions sync as "last place" per work/run (last writer wins). If this turns out wrong for a setting, moving it
+between columns later is a one-line allowlist change plus a one-time copy, not a schema change.
 
 ---
 
@@ -333,8 +361,9 @@ When marks are carried to a new edition (or a run continues on one):
 ## 7. Runs ("times through")
 
 - **Starting**: *Start new run…* (book ⋮, Ctrl+Shift+N). Dialog: name prefilled "2nd time, Nov 2026" (ordinal + month
-  year, editable), edition to use (current file by default), and two checkboxes, off by default: "Copy bookmarks" and
-  "Keep book notes visible" (open question 3). Confirm → new run row, previous run gets `finished_at` and `locked=1`,
+  year, editable) and the edition to use (current file by default). Nothing is carried over: answers, highlights,
+  notes, bookmarks and book notes all start empty (Tim, 2026-11-20); the dialog says so in one line and that the
+  earlier run stays viewable. Confirm → new run row, previous run gets `finished_at` and `locked=1`,
   `work.current_run_id` switches. All in one transaction; nothing in the old run is touched.
 - **Viewing an earlier run**: run switcher → pick a run → banner "Viewing 1st time (Mar 2025) · read-only ·
   Unlock · Back to current". Unlock lasts until the book is closed and asks once.
@@ -360,6 +389,28 @@ setting (desktop default `~/Documents/Bahá’í Reader/Notes`, chosen once; And
 remembered SAF folder). The existing app-wide **My notes** view gains "Export to Markdown" for Writings/Prayers
 highlights too, using the same writer (small, same code path; can slip to a later phase).
 
+## 7.2 Bringing in Dogear marks (Tim: yes, after importing the book)
+
+Linux only (Dogear is Linux only). Dogear's files are only read, never changed, like the GTK import.
+
+- **Where**: Dogear's library folder from `~/.config/dogear/settings.json` (default `~/Documents/Dogear`), then
+  `.dogear/annotations/<sha256>.json` (schema `"dogear": 1`, README "Storage").
+- **When**: right after a PDF is imported into Study (and from the book's ⋮ → "Bring in Dogear marks…" later). If
+  Dogear has a file for the **same SHA-256**, offer: "Dogear has 34 highlights, 12 notes, 5 bookmarks and 61 answers
+  for this book. Bring them in as *1st time*?" When the book already has a run with marks here, the choice is a new
+  run named "From Dogear" (never merged into an existing run). Nothing is imported without that yes.
+- **Mapping** (Dogear → Study): `label` → work label; `categories` → categories; `notes[]` → book notes;
+  `highlights[]` (page, rects in points from the page's top-left, text, colour, note, created/updated) →
+  `doc_highlight` (rects converted to pdfrx's page coordinates; `quote` = text, prefix/suffix filled from the
+  pdfrx text layer so later edition moves work); `bookmarks[]` → `doc_bookmark`; `answers[]` (x, y, w, pitch, lines,
+  size, text, context) → `answer_slot` + `answer` with `slot_key` from `context`; `view` → `doc_view`;
+  `declined` → `match_decision`. Dogear's five colours are exactly Study's five. New UUIDs, Dogear's ids kept as
+  `legacy_id` so bringing them in twice adds nothing.
+- **Different file** (Dogear marked edition 2.1.1, you imported 2.2.1): offered through the same-book matcher and
+  text re-anchoring of Phase 4, so it arrives with Phase 4; until then only exact-file matches are offered.
+- **Tests**: fixtures copied from Dogear's own test annotations; Dogear folder bytes and mtimes unchanged; second
+  run imports nothing new; rect conversion checked against a generated PDF with a known text position.
+
 ---
 
 ## 8. Future sync (not built) — options and the ready-made path
@@ -381,7 +432,8 @@ book shows "Your marks for *Book 1* are here; import your copy (file must match)
 | D. Platform cloud (Google Drive app folder, OneDrive app folder, iCloud) | Journal in the user's own cloud via API | No own server | OAuth/verification per provider; INTERNET permission; no single provider across Android+iOS+Linux |
 | E. LAN direct | Devices find each other on Wi-Fi and exchange journals | No third party | Both online at once; INTERNET permission on Android still required for sockets; discovery flaky |
 
-Recommendation: A then B; C only if Tim wants zero-setup sync and accepts the privacy-story change.
+Decided (Tim, 2026-11-20): **A then B** (backup bundle, then folder sync, e.g. Syncthing). No own server is planned;
+C stays listed only for reference.
 
 ---
 
@@ -406,6 +458,11 @@ Runs once at start, when `userdata.sqlite` doesn't exist or `userdata_version` i
    existing screens change little. GTK import (`gtk_import.dart`) writes into the repository instead; its
    "merge, never replace" behaviour and tests stay, with dedupe on `(passage_id, start, end)` and passage id for saves.
 6. `expanded`, `last`, `section`, `book`, reminders bookkeeping stay in `settings.json` (device-local UI state).
+   The `user_pref` allowlist from §5.4 (prayer, Long period, keep records, counter target, highlight colour) is copied
+   into `user_pref` rows and read from there; the same keys in `settings.json` are frozen like the legacy marks.
+7. **Five colours (Phase 1, store schema v2)**: one transaction rewrites `color = 'magenta'` to `'pink'` in
+   `passage_highlight` (bumping `updated_at`/`hlc`), and the last-used colour likewise. GTK import maps `magenta` →
+   `pink` from then on. Phase 0 keeps `magenta` as is so Phase 0 has no visible change.
 
 Crash during migration = transaction not committed = next start retries from the untouched `settings.json`.
 
@@ -423,8 +480,14 @@ Crash during migration = transaction not committed = next start retries from the
 - **Nothing uploaded**: imported files are copied into the app's private storage and read only on the device.
   - Android: add `android:dataExtractionRules` / `fullBackupContent` excluding `books/` from Auto Backup and
     device-to-device transfer (keeps copyrighted files out of Google backups and keeps the "never uploaded" sentence
-    true). Whether marks (`userdata.sqlite`, `settings.json`) stay in Auto Backup is open question 7 (today they are
-    included by default, which is arguably a feature).
+    true). Books are never in a backup, whatever the setting.
+  - **Settings → "Include my notes and highlights in Android backup"** (Tim, 2026-11-20). Default **on**, which is
+    today's behaviour, so a new phone restores marks. Android's backup rules are fixed in the manifest and can't be
+    switched at run time, so the switch moves the data instead: when on, `userdata.sqlite` and `settings.json` live
+    in the backed-up files folder; when off, they move (atomically, app closed to writes) to
+    `Context.getNoBackupFilesDir()`, which Android never backs up or transfers. The text under the switch says what
+    it does in one sentence ("Android may copy them to your Google account backup"). Desktop has no such switch.
+    Assumption: default on; say if you want off.
   - No INTERNET permission is added for Ruhi.
 - **DATA-NOTICE.md** gains a section:
   > # Study section and Ruhi books
@@ -455,15 +518,16 @@ Effort is focused agent-days including tests, review fixes and on-device checks;
 | Phase | Scope | Effort |
 | --- | --- | --- |
 | **0. User-data layer** (app-wide) | `userdata.sqlite` repository, sync envelope, UUIDv7/HLC, migration §9, `AppState` on top, GTK import rewired, SQLite bundled in all packages (deb/rpm/pacman/AppImage/Flatpak/APK/zip/MSIX) and checked by CI start tests. No visible change. Ships alone as 1.1 so migration gets real-world use before Ruhi. | 5–7 |
-| **1. Study v1 (smallest useful)** | pdfrx spike; Study section on desktop + phone bottom bar; import PDF (dialog, drop, Android open-with); library list (rename, remove/restore); reader with resume; highlights 5 colours + notes; bookmarks; answers on detected lines + free boxes; book notes; Markdown export (current run); one run created implicitly ("1st time"); DATA-NOTICE / store wording / Auto Backup exclusion; shortcuts. Linux, Windows, Android. | 14–20 |
+| **1. Study v1 (smallest useful)** | pdfrx spike; Study section on desktop + phone bottom bar; import PDF (dialog, drop, Android open-with); library list (rename, remove/restore); reader with resume; highlights 5 colours + notes; bookmarks; answers on detected lines + free boxes; book notes; Markdown export (current run); one run created implicitly ("1st time"); DATA-NOTICE / store wording / Auto Backup exclusion of books + the Android backup switch; five highlight colours app-wide (magenta → pink, §9.7); shortcuts. Linux, Windows, Android. | 15–21 |
+| **1b. Dogear marks** | §7.2, exact-file matches (other editions arrive with Phase 4). Linux. | 2–3 |
 | **2. Runs** | Start new run, names/dates, lock/unlock, run switcher, per-answer history chip, Answers-panel question history, compare mode, per-run and all-runs export. | 6–8 |
 | **3. Library & search** | Categories (Obsidian tags), sort, FTS5 search across highlights/notes/answers/bookmarks in the Study library and in the app-wide **My notes** view (Writings & prayers + Ruhi); app-wide Markdown export of Writings highlights. | 4–6 |
-| **4. Editions** | Same-book recognition, offer to carry marks, text re-anchoring of slots and highlights, Unplaced list, "Not this one"; test on real Book 3 2.1.1 → 2.2.1 locally (never committed). | 5–8 |
+| **4. Editions** | Same-book recognition, offer to carry marks, text re-anchoring of slots and highlights, Unplaced list, "Not this one"; Dogear marks from another edition; test on real Book 3 2.1.1 → 2.2.1 locally (never committed). | 5–8 |
 | **5. Sync step A** (separate go-ahead) | Change journal + backup bundle export/import-merge. | 3–5 |
 | **6. Sync step B** (separate go-ahead) | Folder sync incl. Android SAF folder. | 6–10 |
 | macOS/iOS (when a Mac exists) | Build, entitlements, file provider, test. | 4–6 |
 
-v1 to users = Phases 0 + 1 (~4 weeks). Phases 2–3 next (~2 weeks). Each phase = one PR with tests; releases follow
+v1 to users = Phases 0 + 1 + 1b (~4–5 weeks). Phases 2–3 next (~2 weeks). Each phase = one PR with tests; releases follow
 the existing tag/CI process and release notes keep the autonomix-cli install line.
 
 ---
@@ -477,7 +541,11 @@ the existing tag/CI process and release notes keep the autonomix-cli install lin
   Dogear's ported fixtures; context extraction; re-anchoring (shifted text, reflowed pages, missing question →
   Unplaced); Markdown export golden files (per run, all runs, never overwrite foreign files, hash suffix); same-book
   matcher (Dogear's cases: versions/dates stripped, "Lecture 1" ≠ "Lecture 2", page count ±5%); shortcut table has no
-  duplicates and none in Omarchy's reserved list.
+  duplicates and none in Omarchy's reserved list; new run is empty of every mark kind; `magenta` → `pink`
+  migration (count unchanged, idempotent); `user_pref` allowlist split (synced keys in the store, device keys only in
+  `settings.json`); Dogear import (§7.2 tests).
+- **Android backup switch**: on → files in the backed-up folder; off → moved to `noBackupFilesDir`, nothing left
+  behind, app keeps working across a restart; checked with `adb shell bmgr backupnow` and the backup's file list.
 - **Widget**: Study library empty state, import flow with a fake picker, highlight/answer/bookmark flows on a generated
   PDF, run switcher banner and read-only behaviour, compare mode, phone bottom navigation, My notes scope filter.
 - **Integration / device**: real Linux window on Hyprland (theme follow, shortcuts, drag & drop), Windows build (CI +
@@ -506,21 +574,13 @@ the existing tag/CI process and release notes keep the autonomix-cli install lin
 
 ## 14. Open questions for Tim
 
-Answered 2026-11-20 (see [Decisions](#decisions-tim-2026-11-20)): permission (disclaimer, ask pending), name (Study),
-phone bottom bar (yes), formats (PDF only). Former questions 1, 2, 5 and 6.
+All answered on 2026-11-20 (see [Decisions](#decisions-tim-2026-11-20)). Assumptions made on Tim's behalf, to
+confirm or change at any time:
 
-3. **New run**: should bookmarks and whole-book notes start empty too, or carry over (planned: empty, with opt-in
-   checkboxes)?
-4. **Past runs**: locked by default with Unlock, as planned, or strictly read-only?
-7. **Android Auto Backup**: books are excluded either way; should notes/highlights/answers stay in Google's device
-   backup (today they are), or be excluded so "nothing leaves the device" is literal?
-8. **Which settings sync later**: theme, fonts, text size, location, highlight colour, collections order? (Plan:
-   marks and positions sync; appearance and location stay per device unless you say otherwise.)
-9. **Sync direction**: folder sync (Syncthing) acceptable as the first real sync, keeping Android offline?
-10. **Highlight colours**: Study gets Dogear's five (yellow, green, blue, pink, purple); should Writings move from four
-    to the same five for consistency?
-11. **Dogear import**: should Bahá’í Reader offer to bring in existing Dogear marks for Ruhi books (its
-    `.dogear/annotations/<sha256>.json` maps cleanly onto this schema as run 1)? Small, Linux-only, ~1–2 days.
+- Android backup switch defaults to **on** (today's behaviour).
+- Settings sync split in §5.4 (Tim: "use best judgement").
+- Writings & prayers move to five colours in Phase 1, with existing magenta highlights shown as pink.
+- Dogear marks for a book that already has marks here come in as a separate run ("From Dogear"), never merged.
 
 ---
 
@@ -536,4 +596,7 @@ phone bottom bar (yes), formats (PDF only). Former questions 1, 2, 5 and 6.
   and Android is an assumption until the Phase 1 spike; effort figures are estimates.
 - STATUS: updated 2026-11-20 with Tim's answers: disclaimer now (permission pending), section named Study, phone
   bottom bar, PDF only (EPUB removed; overrides the brief's "PDF and EPUB at least").
-- STATUS: needs Tim: open questions 3, 4, 7–11 (none blocks Phase 0).
+- STATUS: updated again 2026-11-20 with Tim's answers 3, 4, 7–11: new run starts empty; past runs locked with
+  Unlock; Android backup switch (default on, assumed); settings sync split by judgement (§5.4); folder sync first;
+  five colours app-wide; Dogear marks after import (§7.2, Phase 1b).
+- STATUS: needs Tim: nothing blocking; four assumptions listed in §14. Ready for Phase 0 on his go-ahead.
