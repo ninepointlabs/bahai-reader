@@ -52,14 +52,18 @@ jobs:
           set +e; APPIMAGE_EXTRACT_AND_RUN=1 timeout 20 xvfb-run -a dbus-run-session -- ./dist/bahai-reader-*.AppImage; code=$?; set -e
           test "$code" = 124 || { echo "The app exited with $code before 20 s" >&2; exit 1; }
       - run: tar -C build/linux/x64/release -czf bundle.tar.gz bundle
+      # Artifacts only pass files to later jobs (1 day). Run the workflow by hand to download packages (3 days);
+      # pull requests and pushes to main upload only what the flatpak and install jobs need.
       - uses: actions/upload-artifact@v4
         with:
           name: linux
           path: dist/*
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 3 || 1 }}
       - uses: actions/upload-artifact@v4
         with:
           name: linux-bundle
           path: bundle.tar.gz
+          retention-days: 1
 
   flatpak:
     needs: linux
@@ -83,9 +87,11 @@ jobs:
           set +e; timeout 20 dbus-run-session -- flatpak run org.bahai.Reader; code=$?; set -e
           test "$code" = 124 || { echo "The app exited with $code before 20 s" >&2; exit 1; }
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
           name: flatpak
           path: dist/*
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 3 || 1 }}
 
   install:
     needs: linux
@@ -182,9 +188,11 @@ jobs:
           echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
           scripts/check-aab.sh dist/*.aab "$RUNNER_TEMP/bundletool.jar"
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
           name: android
           path: dist/*
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 3 || 1 }}
 
   windows:
     runs-on: windows-latest
@@ -229,13 +237,17 @@ jobs:
           dart run msix:create --output-path msix --output-name "bahai-reader-$VERSION-store"
           ls -l msix
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
           name: windows
           path: dist/*
+          retention-days: ${{ github.event_name == 'workflow_dispatch' && 3 || 1 }}
       - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         with:
           name: windows-msix-store-draft
           path: msix/*.msix
+          retention-days: 3
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
